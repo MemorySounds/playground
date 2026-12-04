@@ -1,9 +1,53 @@
+const path = require('node:path');
 const yaml = require('js-yaml');
 const markdownIt = require('markdown-it');
 
 const md = markdownIt({ html: true });
 
-module.exports = function (eleventyConfig) {
+// Images are resized at build time: every <img src="/assets/images/…"> in the
+// built pages gets WebP copies in these widths, a srcset so the browser picks
+// the size it needs, and lazy loading. The originals stay in assets/images/.
+const IMAGE_WIDTHS = [400, 800, 1600];
+// How wide an image shows: full width on phones, at most the 700px column.
+// Templates can give their own `sizes` (the event cards do).
+const IMAGE_SIZES = '(max-width: 768px) 100vw, 700px';
+
+module.exports = async function (eleventyConfig) {
+  const { default: Image, generateObject } = await import('@11ty/eleventy-img');
+
+  async function optimiseImage(node) {
+    const { src } = node.attrs;
+    try {
+      const metadata = await Image(path.join(__dirname, decodeURI(src)), {
+        widths: IMAGE_WIDTHS,
+        formats: ['webp'],
+        outputDir: path.join(eleventyConfig.directories.output, 'img'),
+        urlPath: '/img/',
+      });
+      const { img } = generateObject(metadata, {
+        loading: 'lazy',
+        decoding: 'async',
+        sizes: IMAGE_SIZES,
+        ...node.attrs,
+      });
+      node.attrs = img;
+    } catch (error) {
+      // A missing or unreadable file keeps its original tag instead of failing
+      // the build, so a CMS edit never blocks a deploy.
+      console.warn(`[images] ${src} left as is: ${error.message}`);
+    }
+  }
+
+  eleventyConfig.htmlTransformer.addPosthtmlPlugin('html', () => async (tree) => {
+    const jobs = [];
+    tree.match({ tag: 'img' }, (node) => {
+      if (node.attrs?.src?.startsWith('/assets/images/')) jobs.push(optimiseImage(node));
+      return node;
+    });
+    await Promise.all(jobs);
+    return tree;
+  });
+
   // Enable YAML data files (e.g. src/_data/home.yml)
   eleventyConfig.addDataExtension('yml', (contents) => yaml.load(contents));
 

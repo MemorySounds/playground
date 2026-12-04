@@ -2,6 +2,8 @@
 layout: base.njk
 title: Événements — PLAYGROUND
 ---
+{# How wide the card images show, for the resized copies (.eleventy.js): half the 700px column on desktop, the full width on phones #}
+{% set cardSizes = "(max-width: 768px) 100vw, 330px" %}
 <div class="news-listing">
 
   <div id="content-fr" class="language-content">
@@ -28,7 +30,7 @@ title: Événements — PLAYGROUND
                 <time class="card-mobile-date" datetime="{{ post.date | htmlDateString }}">{{ post.date | readableDate }}</time>
                 <div class="card-img-wrap">
                   {% if post.data.cover_image %}
-                    <img src="{{ post.data.cover_image }}" alt="" class="card-primary-img" />
+                    <img src="{{ post.data.cover_image }}" alt="" class="card-primary-img" sizes="{{ cardSizes }}" />
                   {% endif %}
                 </div>
                 <div class="card-info">
@@ -39,11 +41,11 @@ title: Événements — PLAYGROUND
 
               <div class="card-hover-face">
                 {% if post.data.hover_image %}
-                  <img src="{{ post.data.hover_image }}" alt="" class="card-hover-img" />
+                  <img src="{{ post.data.hover_image }}" alt="" class="card-hover-img" sizes="{{ cardSizes }}" />
                 {% elif post.data.cover_image %}
-                  <img src="{{ post.data.cover_image }}" alt="" class="card-hover-img" />
+                  <img src="{{ post.data.cover_image }}" alt="" class="card-hover-img" sizes="{{ cardSizes }}" />
                 {% else %}
-                  <img src="/assets/images/red.jpg" alt="" class="card-hover-img" />
+                  <img src="/assets/images/red.jpg" alt="" class="card-hover-img" sizes="{{ cardSizes }}" />
                 {% endif %}
                 <div class="card-meta">
                   <time class="events-grid-date" datetime="{{ post.date | htmlDateString }}">{{ post.date | readableDate }}</time>
@@ -82,7 +84,7 @@ title: Événements — PLAYGROUND
                 <time class="card-mobile-date" datetime="{{ post.date | htmlDateString }}">{{ post.date | readableDate }}</time>
                 <div class="card-img-wrap">
                   {% if post.data.cover_image %}
-                    <img src="{{ post.data.cover_image }}" alt="" class="card-primary-img" />
+                    <img src="{{ post.data.cover_image }}" alt="" class="card-primary-img" sizes="{{ cardSizes }}" />
                   {% endif %}
                 </div>
                 <div class="card-info">
@@ -93,11 +95,11 @@ title: Événements — PLAYGROUND
 
               <div class="card-hover-face">
                 {% if post.data.hover_image %}
-                  <img src="{{ post.data.hover_image }}" alt="" class="card-hover-img" />
+                  <img src="{{ post.data.hover_image }}" alt="" class="card-hover-img" sizes="{{ cardSizes }}" />
                 {% elif post.data.cover_image %}
-                  <img src="{{ post.data.cover_image }}" alt="" class="card-hover-img" />
+                  <img src="{{ post.data.cover_image }}" alt="" class="card-hover-img" sizes="{{ cardSizes }}" />
                 {% else %}
-                  <img src="/assets/images/red.jpg" alt="" class="card-hover-img" />
+                  <img src="/assets/images/red.jpg" alt="" class="card-hover-img" sizes="{{ cardSizes }}" />
                 {% endif %}
                 <div class="card-meta">
                   <time class="events-grid-date" datetime="{{ post.date | htmlDateString }}">{{ post.date | readableDate }}</time>
