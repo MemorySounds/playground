@@ -98,6 +98,7 @@ const frame = ({ active, lang, navOpen, toggleLang, toggleNav }, content) => [
     h('video', {
       className: 'video-bg',
       src: '/assets/video/background-video1.mp4',
+      poster: '/assets/video/poster.jpg',
       autoPlay: true,
       loop: true,
       muted: true,

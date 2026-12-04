@@ -12,6 +12,7 @@ Live: https://playyground.xyz/
 - **Styles** are written in SCSS under `styles/` and compiled to `styles.css` (built, not committed).
 - **Navigation**: every page is a real page at its own URL. `scripts/spa.js` intercepts nav links, fetches the next page and swaps only its `<main>`, so the rest of the shell, and the music, carries on without a reload.
 - **Images** uploaded through the CMS are saved, as they are, in `assets/images/`. At build time, every image a page uses is resized into small WebP copies (400, 800 and 1600px wide, in `_site/img/`) and loads lazily, so visitors download only the size their screen needs. The settings are at the top of `.eleventy.js`.
+- **Video**: the intro video is `assets/video/background-video1.mp4` (720p, no sound track), with `poster.jpg`, its first frame, shown until it starts playing. Keep a replacement small; the 1080p original was three times the size for no visible difference.
 - **Audio**: one background track plays from the player at the bottom left of the window. The markup is in `base.njk`, the behaviour in `scripts/audio.js` and the styles in `styles/_audio.scss`. To change the track, put the file in `assets/audio/` and update the `<audio>` element's `src` in `base.njk`.
 - **Deployment** is automatic — pushing to `main` triggers a GitHub Actions build and deploys to GitHub Pages.
 
