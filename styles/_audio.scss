@@ -1,224 +1,202 @@
 @use 'variables' as *;
 
-.right-audio-menu {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 80px;
-  height: calc(var(--vh, 1svh) * 100);
-  background: $audio-bg;
-  border-left: 1.5px solid $dark-grey;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 2rem 0;
-  box-sizing: border-box;
-  transition: none;
-}
-
-body.ready .right-audio-menu {
-  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.audio-menu-toggle {
-  position: fixed;
-  top: 50%;
-  right: 0.6rem;
-  transform: translateY(-50%);
-  z-index: 9;
-  background: transparent;
-  border: none;
-  width: 24px;
-  height: 50px;
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  padding: 10px;
-
-  &:hover {
-    transform: translateY(-50%) scale(1.1);
-  }
-
-  span {
-    width: 5px;
-    height: 5px;
-    background: $black;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    opacity: 0.8;
-  }
-
-  &:hover span {
-    opacity: 1;
-    background: $mid-grey;
-  }
-
-  &.open {
-    span:nth-child(1) {
-      transform: translateX(5px);
-    }
-    span:nth-child(3) {
-      transform: translateX(5px);
-    }
-  }
-}
-
-@media (max-width: 768px) {
-  .right-audio-menu {
-    width: 60px;
-    transform: translateX(100%);
-    &.open {
-      transform: translateX(0);
-    }
-  }
-
-  .audio-menu-toggle {
-    color: $black;
-    display: flex;
-    &.open {
-      right: calc(60px + 1rem);
-    }
-  }
-}
-
-@media (min-width: 769px) {
-  .audio-menu-toggle {
-    display: none;
-  }
-}
+// The audio player: one box at the window's left edge. Closed, only the flag
+// shows. Open, the deck slides out beside it: play button, progress line and
+// time left. scripts/audio.js sets data-open, data-playing and data-tucked.
 
 .audio-player {
-  height: auto;
-  width: 100%;
-  margin-bottom: 40px;
+  --box-height: 2.25rem;
+  --box-line: 1.5px solid #{$dark-grey}; // same as the nav's border
+  --deck-width: 16rem; //                    everything but the flag
+  --lift: 5.25rem; //                        window's bottom to the box's bottom
+  --pad: 0.75rem; //                         either side of the time
+  --icon-size: 0.9375rem; //                 the note and cross; play and pause are a fifth larger
+  --dot: 7px; //                             the progress line's dot
+  --slide: 380ms cubic-bezier(0.3, 0.1, 0.1, 1);
+
+  // The flag comes first in the markup, for the keyboard. row-reverse puts it
+  // outermost, and closed, the deck is pushed past the window's edge.
+  position: fixed;
+  left: 0;
+  bottom: var(--lift);
+  // Under the intro video and the nav, so it comes out from beneath them as
+  // the page scrolls; over the content.
+  z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
+  flex-direction: row-reverse;
+  transform: translateX(calc(var(--deck-width) * -1));
+  transition: transform var(--slide);
 
-.time-display {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: $dark-grey;
-  font-family: 'Courier New', monospace;
-  letter-spacing: 0.5px;
-  text-align: center;
-  min-width: 40px;
-}
-
-.audio-progress {
-  position: absolute;
-  bottom: 280px;
-  right: -112px;
-  width: 300px;
-  height: 16px;
-  transform: rotate(-90deg);
-  background: transparent;
-  border: none;
-  outline: none;
-  opacity: 1;
-  visibility: visible;
-  transition: none;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  touch-action: pan-x;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-
-  &:focus {
-    outline: none;
-    box-shadow: none;
-    background: transparent;
+  &[data-open] {
+    transform: none;
   }
 
-  &::-webkit-slider-runnable-track {
-    height: 2px;
-    background: $dark-grey;
-    border-radius: 0;
-  }
-  &::-moz-range-track {
-    height: 2px;
-    background: $dark-grey;
-    border-radius: 0;
-  }
-  &::-ms-fill-lower,
-  &::-ms-fill-upper {
-    background: $dark-grey;
-    border-radius: 0;
-  }
-
-  &::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 12px;
-    height: 12px;
-    background: $dark-grey;
-    border-radius: 50%;
-    border: none;
-    margin-top: -5px;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  &::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
-    background: $dark-grey;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  &::-ms-thumb {
-    width: 12px;
-    height: 12px;
-    background: $dark-grey;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  &:focus::-webkit-slider-thumb,
-  &:active::-webkit-slider-thumb,
-  &:focus::-moz-range-thumb,
-  &:active::-moz-range-thumb {
-    background: $dark-grey;
-  }
-
-  &::-moz-focus-outer {
-    border: 0;
+  svg {
+    display: block;
+    grid-area: 1 / 1;
   }
 }
 
 @media (max-width: 768px) {
-  .audio-progress {
-    right: -122px;
-    height: 20px;
-    touch-action: none;
+  .audio-player {
+    --deck-width: min(16rem, calc(100vw - var(--box-height) - 1rem));
+    --lift: 3.25rem;
+    --icon-size: 1.0625rem;
+
+    // Scrolling down tucks the flag past the edge too.
+    &[data-tucked]:not([data-open]) {
+      transform: translateX(calc((var(--deck-width) + var(--box-height)) * -1));
+    }
   }
 }
 
-.audio-btn {
-  background: $black !important;
-  opacity: 50%;
-  color: $white !important;
-  border: 1px solid $black !important;
-  border-radius: 0 !important;
-  padding: 6px;
-  font-size: 14px !important;
-  cursor: pointer !important;
-  transition: background 0.2s !important;
-
-  &:hover {
-    background: $mid-grey !important;
+@media (prefers-reduced-motion: reduce) {
+  .audio-player {
+    transition: none;
   }
+}
+
+// ── The flag ─────────────────────────────────────────────────────────────
+// A note, or a cross while the deck is out. The note is faint until it's
+// pointed at, open or playing.
+.audio-flag {
+  display: grid;
+  place-items: center;
+  width: var(--box-height);
+  height: var(--box-height);
+  padding: 0;
+  border: var(--box-line);
+  border-left: 0; // the window's edge
+  border-radius: 0;
+  background: $white;
+  color: $dark-grey;
+  cursor: pointer;
+
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    opacity: 0.6;
+    transition: opacity 0.12s ease-out;
+  }
+
+  &:is(:hover, :focus-visible) svg,
+  .audio-player:is([data-open], [data-playing]) & svg {
+    opacity: 1;
+  }
+}
+
+.icon-close,
+.audio-player[data-open] .icon-note {
+  visibility: hidden;
+}
+
+.audio-player[data-open] .icon-close {
+  visibility: visible;
+}
+
+// ── The deck ─────────────────────────────────────────────────────────────
+// Open at the window's edge, and against the flag, so the two read as one box.
+.audio-deck {
+  display: flex;
+  align-items: center;
+  width: var(--deck-width);
+  height: var(--box-height);
+  padding-left: 0.25rem;
+  border-top: var(--box-line);
+  border-bottom: var(--box-line);
+  background: $white;
+}
+
+// Just the drawing, in the text colour.
+.audio-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--box-height);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $dark-grey;
+  cursor: pointer;
+
+  svg {
+    width: calc(var(--icon-size) * 1.2);
+    height: calc(var(--icon-size) * 1.2);
+  }
+}
+
+.icon-pause,
+.audio-player[data-playing] .icon-play {
+  visibility: hidden;
+}
+
+.audio-player[data-playing] .icon-pause {
+  visibility: visible;
+}
+
+// The dot stays inside the line's ends.
+.audio-progress {
+  position: relative;
+  flex: 1;
+  height: var(--dot);
+  margin-left: 0.25rem;
+}
+
+.audio-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((var(--dot) - 1px) / 2); // through the dot's middle
+  height: 1px;
+  background: $line-grey;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    background: $dark-grey;
+  }
+
+  // the part played, up to the dot's middle
+  &::before {
+    top: 0;
+    bottom: 0;
+    width: calc(var(--dot) / 2 + var(--elapsed, 0) * (100% - var(--dot)));
+  }
+
+  &::after {
+    top: calc((var(--dot) - 1px) / -2);
+    left: calc(var(--elapsed, 0) * (100% - var(--dot)));
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+  }
+}
+
+// The real control, invisible, over the drawn line, with room to grab it.
+.audio-progress input {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  transform: translateY(-50%);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.audio-progress:has(input:focus-visible) {
+  outline: 1px solid $dark-grey;
+  outline-offset: 3px;
+}
+
+.audio-time {
+  margin: 0 var(--pad);
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  color: $dark-grey;
 }

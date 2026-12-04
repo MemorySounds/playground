@@ -7,10 +7,11 @@ Live: https://playyground.xyz/
 
 ## How It Works
 
-- **Content** lives in `src/_data/*.yml` (pages) and `src/events/*.md` (event posts).
-- **Templates** are in `src/_includes/` (Nunjucks). Eleventy compiles everything into `_site/`.
-- **Styles** are written in SCSS under `styles/` and compiled to `styles.css`.
-- **Navigation** is a hash-based SPA — pages are loaded dynamically via `scripts/spa.js` without full page reloads.
+- **Content** lives in `src/_data/*.yml` (pages) and `src/events/*.md` (event posts). Everything is written in French and English; the toggle in the nav switches language and remembers the choice.
+- **Templates** are Nunjucks: one `.njk` per page in `src/`, plus the shared site shell (`base.njk`) and event page (`post.njk`) in `src/_includes/`. Eleventy compiles everything into `_site/`.
+- **Styles** are written in SCSS under `styles/` and compiled to `styles.css` (built, not committed).
+- **Navigation**: every page is a real page at its own URL. `scripts/spa.js` intercepts nav links, fetches the next page and swaps only its `<main>`, so the rest of the shell, and the music, carries on without a reload.
+- **Audio**: one background track plays from the player at the bottom left of the window. The markup is in `base.njk`, the behaviour in `scripts/audio.js` and the styles in `styles/_audio.scss`. To change the track, put the file in `assets/audio/` and update the `<audio>` element's `src` in `base.njk`.
 - **Deployment** is automatic — pushing to `main` triggers a GitHub Actions build and deploys to GitHub Pages.
 
 ## Local Development
@@ -35,18 +36,22 @@ npm run build:11ty   # run Eleventy only
 ## Project Structure
 
 ```
-src/                  # source templates and content
+src/                  # page templates (.njk) and content
   _data/              # page content as YAML (editable via CMS)
-  _includes/          # Nunjucks base and post templates
+  _includes/          # base.njk (site shell) and post.njk (event page)
   events/             # event posts as Markdown (editable via CMS)
-  admin/              # Sveltia CMS interface and config
-styles/               # SCSS source files
-scripts/              # vanilla JS (SPA routing, audio player)
+  admin/              # Sveltia CMS: config and preview templates
+styles/               # SCSS partials, compiled to styles.css
+scripts/
+  spa.js              # page navigation, mobile menu, language toggle
+  audio.js            # audio player
 assets/               # images, audio, video
 _site/                # compiled output (do not edit directly)
 ```
 
 ## CMS — Content Management
 
-Non-technical editors can manage content via Sveltia CMS.
+Non-technical editors can manage content via Sveltia CMS at `/admin/`.
 Authentication is handled by a Cloudflare Worker (`sveltia-cms-auth`) using a GitHub OAuth App. Saved changes commit directly to `main` and trigger an automatic redeploy.
+
+The editor's live previews are built in `src/admin/preview.js`, which copies the page templates and `base.njk`. When you change one of those, update the preview to match.
