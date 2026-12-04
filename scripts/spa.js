@@ -28,10 +28,7 @@ mainMenuToggle.addEventListener('click', () => {
 
 // Close menu when a nav link is clicked
 document.addEventListener('click', (e) => {
-  if (
-    e.target.matches('[data-nav-link]') ||
-    e.target.matches('#language-toggle')
-  ) {
+  if (e.target.matches('[data-nav-link]')) {
     closeMenu();
   }
 });
@@ -50,6 +47,25 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// ── Edge flags (audio player and language toggle) ────────────────────────
+// Scrolling down tucks them past the window's edge and scrolling up brings
+// them back, so they don't sit over the text. The styles only do this on phones.
+const edgeFlags = document.querySelector('.edge-flags');
+let lastY = window.scrollY;
+window.addEventListener(
+  'scroll',
+  () => {
+    const end = document.documentElement.scrollHeight - window.innerHeight;
+    // Kept within the page, so bouncing past either end isn't movement.
+    const y = Math.min(Math.max(window.scrollY, 0), end);
+    // Ignore tiny movements from a resting finger.
+    if (Math.abs(y - lastY) < 4) return;
+    edgeFlags.toggleAttribute('data-tucked', y > lastY);
+    lastY = y;
+  },
+  { passive: true },
+);
+
 // ── Language toggle ──────────────────────────────────────────────────────
 // Handles two patterns:
 //  1. id="content-fr" / id="content-en"  — single block per page (most pages)
@@ -64,8 +80,11 @@ function setLanguage(lang) {
   document.querySelectorAll('[data-lang]').forEach((el) => {
     el.style.display = el.dataset.lang === lang ? 'block' : 'none';
   });
-  if (languageToggle)
-    languageToggle.textContent = lang === 'en' ? 'FRANÇAIS' : 'ENGLISH';
+  // The toggle shows the language it switches to.
+  if (languageToggle) {
+    languageToggle.textContent = lang === 'en' ? 'FR' : 'EN';
+    languageToggle.setAttribute('aria-label', lang === 'en' ? 'Français' : 'English');
+  }
   localStorage.setItem('language', lang);
 }
 
