@@ -1,27 +1,17 @@
 @use 'variables' as *;
 
-// The audio player: one box at the window's left edge. Closed, only the flag
-// shows. Open, the deck slides out beside it: play button, progress line and
-// time left. scripts/audio.js sets data-open, data-playing and data-tucked.
+// The audio player: the top flag at the window's left edge (styles/_flags.scss
+// places it). Closed, only the flag shows. Open, the deck slides out beside it:
+// play button, progress line and time left. scripts/audio.js sets data-open
+// and data-playing.
 
 .audio-player {
-  --box-height: 2.25rem;
-  --box-line: 1.5px solid #{$dark-grey}; // same as the nav's border
-  --deck-width: 16rem; //                    everything but the flag
-  --lift: 5.25rem; //                        window's bottom to the box's bottom
-  --pad: 0.75rem; //                         either side of the time
-  --icon-size: 0.9375rem; //                 the note and cross; play and pause are a fifth larger
-  --dot: 7px; //                             the progress line's dot
-  --slide: 380ms cubic-bezier(0.3, 0.1, 0.1, 1);
+  --deck-width: 16rem; //  everything but the flag
+  --pad: 0.75rem; //       either side of the time
+  --dot: 7px; //           the progress line's dot
 
   // The flag comes first in the markup, for the keyboard. row-reverse puts it
   // outermost, and closed, the deck is pushed past the window's edge.
-  position: fixed;
-  left: 0;
-  bottom: var(--lift);
-  // Under the intro video and the nav, so it comes out from beneath them as
-  // the page scrolls; over the content.
-  z-index: 2;
   display: flex;
   flex-direction: row-reverse;
   transform: translateX(calc(var(--deck-width) * -1));
@@ -40,13 +30,6 @@
 @media (max-width: 768px) {
   .audio-player {
     --deck-width: min(16rem, calc(100vw - var(--box-height) - 1rem));
-    --lift: 3.25rem;
-    --icon-size: 1.0625rem;
-
-    // Scrolling down tucks the flag past the edge too.
-    &[data-tucked]:not([data-open]) {
-      transform: translateX(calc((var(--deck-width) + var(--box-height)) * -1));
-    }
   }
 }
 
@@ -59,28 +42,14 @@
 // ── The flag ─────────────────────────────────────────────────────────────
 // A note, or a cross while the deck is out. The note is faint until it's
 // pointed at, open or playing.
-.audio-flag {
-  display: grid;
-  place-items: center;
-  width: var(--box-height);
-  height: var(--box-height);
-  padding: 0;
-  border: var(--box-line);
-  border-left: 0; // the window's edge
-  border-radius: 0;
-  background: $white;
-  color: $dark-grey;
-  cursor: pointer;
+.audio-flag svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  opacity: 0.6;
+  transition: opacity 0.12s ease-out;
 
-  svg {
-    width: var(--icon-size);
-    height: var(--icon-size);
-    opacity: 0.6;
-    transition: opacity 0.12s ease-out;
-  }
-
-  &:is(:hover, :focus-visible) svg,
-  .audio-player:is([data-open], [data-playing]) & svg {
+  .audio-flag:is(:hover, :focus-visible) &,
+  .audio-player:is([data-open], [data-playing]) & {
     opacity: 1;
   }
 }

@@ -1,0 +1,80 @@
+@use 'variables' as *;
+
+// Flags at the window's left edge, stacked with a small gap: the audio player
+// (styles/_audio.scss) and, below it, the language toggle. Each flag is a
+// square box, open at the window's edge.
+
+.edge-flags {
+  --box-height: 2.25rem;
+  --box-line: 1.5px solid #{$dark-grey}; // same as the nav's border
+  --gap: 0.5rem; //                          between the flags
+  --lift: 2.5rem; //                         window's bottom to the lowest flag
+  --icon-size: 0.9375rem; //                 the note and cross; play and pause are a fifth larger
+  --slide: 380ms cubic-bezier(0.3, 0.1, 0.1, 1);
+
+  position: fixed;
+  left: 0;
+  bottom: var(--lift);
+  // Under the intro video and the nav, so the flags come out from beneath them
+  // as the page scrolls; over the content.
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap);
+  transition: transform var(--slide);
+  // This box also spans the player's hidden deck: only the flags take clicks.
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .edge-flags {
+    --lift: 1.25rem;
+    --icon-size: 1.0625rem;
+
+    // Scrolling down tucks the flags past the edge, unless the player is open
+    // (scripts/spa.js sets data-tucked).
+    &[data-tucked]:not(:has(.audio-player[data-open])) {
+      transform: translateX(calc(var(--box-height) * -1));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-flags {
+    transition: none;
+  }
+}
+
+.edge-flag {
+  display: grid;
+  place-items: center;
+  width: var(--box-height);
+  height: var(--box-height);
+  padding: 0;
+  border: var(--box-line);
+  border-left: 0; // the window's edge
+  border-radius: 0;
+  background: $white;
+  color: $dark-grey;
+  cursor: pointer;
+}
+
+// Shows the language it switches to: EN on the French site, FR on the English.
+.lang-flag {
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+
+  @media (hover: hover) {
+    &:hover {
+      background: $black;
+      color: $white;
+    }
+  }
+}

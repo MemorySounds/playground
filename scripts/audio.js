@@ -1,8 +1,8 @@
 // Background music. The player is a flag at the window's left edge that
 // slides out the deck: play button, progress line and time left. The <audio>
 // element sits in the page shell, which spa.js never replaces, so the music
-// carries on across pages. The styles follow data-open, data-playing and
-// data-tucked on the player.
+// carries on across pages. The styles follow data-open and data-playing on
+// the player.
 const player = document.querySelector('.audio-player');
 const audio = document.getElementById('background-audio');
 const flag = player.querySelector('.audio-flag');
@@ -31,23 +31,6 @@ document.addEventListener('pointerdown', (e) => {
     setOpen(false);
   }
 });
-
-// Scrolling down tucks the flag away and scrolling up brings it back, so it
-// doesn't sit over the text. The styles only do this on phones.
-let lastY = window.scrollY;
-window.addEventListener(
-  'scroll',
-  () => {
-    const end = document.documentElement.scrollHeight - window.innerHeight;
-    // Kept within the page, so bouncing past either end isn't movement.
-    const y = Math.min(Math.max(window.scrollY, 0), end);
-    // Ignore tiny movements from a resting finger.
-    if (Math.abs(y - lastY) < 4) return;
-    player.toggleAttribute('data-tucked', y > lastY);
-    lastY = y;
-  },
-  { passive: true },
-);
 
 // ── Playing ──────────────────────────────────────────────────────────────
 const play = () => audio.play().catch(() => {});

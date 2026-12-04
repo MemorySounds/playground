@@ -140,33 +140,38 @@ const frame = ({ active, lang, navOpen, toggleLang, toggleNav }, content) => [
         ),
       ),
     ),
-    h(
-      'button',
-      { id: 'language-toggle', onClick: toggleLang },
-      lang === 'en' ? 'FRANÇAIS' : 'ENGLISH',
-    ),
   ),
-  // The audio player, closed: only the flag shows.
+  // The edge flags: the audio player, closed (only its flag shows), and the
+  // language toggle below it.
   h(
     'div',
-    { key: 'audio', className: 'audio-player' },
+    { key: 'flags', className: 'edge-flags' },
+    h(
+      'div',
+      { className: 'audio-player' },
+      h(
+        'button',
+        { className: 'edge-flag audio-flag', type: 'button' },
+        h(
+          'svg',
+          { className: 'icon-note', viewBox: '0 0 24 24' },
+          h('path', {
+            d: 'M12.2 17.6 C12.4 19.4 10.2 20.6 8.6 20 C7 19.4 7.4 17.4 9 16.6 C10.4 15.9 12 16.2 12.2 17.6 M12.3 17.4 C12.1 12.6 12.5 8.2 12.2 3.8 C14.6 4.6 17.8 5.8 18.6 8.9',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.8,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+          }),
+        ),
+      ),
+      h('div', { className: 'audio-deck' }),
+    ),
     h(
       'button',
-      { className: 'audio-flag', type: 'button' },
-      h(
-        'svg',
-        { className: 'icon-note', viewBox: '0 0 24 24' },
-        h('path', {
-          d: 'M12.2 17.6 C12.4 19.4 10.2 20.6 8.6 20 C7 19.4 7.4 17.4 9 16.6 C10.4 15.9 12 16.2 12.2 17.6 M12.3 17.4 C12.1 12.6 12.5 8.2 12.2 3.8 C14.6 4.6 17.8 5.8 18.6 8.9',
-          fill: 'none',
-          stroke: 'currentColor',
-          strokeWidth: 1.8,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-        }),
-      ),
+      { id: 'language-toggle', className: 'edge-flag lang-flag', type: 'button', onClick: toggleLang },
+      lang === 'en' ? 'FR' : 'EN',
     ),
-    h('div', { className: 'audio-deck' }),
   ),
   h('main', { key: 'main', className: 'main-content' }, content),
 ];
