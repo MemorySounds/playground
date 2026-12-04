@@ -6,7 +6,7 @@
 
 .edge-flags {
   --box-height: 2.25rem;
-  --box-line: 1.5px solid #{$dark-grey}; // same as the nav's border
+  --box-line: 1px solid #{$dark-grey}; //    the flags' outline
   --gap: 0.5rem; //                          between the flags
   --lift: 2.5rem; //                         window's bottom to the lowest flag
   --icon-size: 0.9375rem; //                 the note and cross; play and pause are a fifth larger
