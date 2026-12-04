@@ -17,9 +17,6 @@
     <div class="flicker-overlay"></div>
   </div>
 
-  <!-- Edge swipe zone: invisible strip on right edge for swipe-to-open gesture -->
-  <div id="swipe-edge-zone" aria-hidden="true"></div>
-
   <!-- Main Navigation Header -->
   <header class="main-header">
     <h1 id="playground-title"><a href="/" style="text-decoration:none;color:inherit;">PLAYGROUND</a></h1>
@@ -43,30 +40,34 @@
     <button id="language-toggle">FRANÇAIS</button>
   </nav>
 
-  <!-- Right side audio menu -->
-  <div class="right-audio-menu">
-    <div class="audio-player">
-      <button id="audio-toggle" class="audio-btn">
-        <svg id="play-icon" width="16" height="16" viewBox="0 0 16 16" style="display: block;">
-          <polygon points="3,2 13,8 3,14" fill="white"/>
+  <!-- Audio player: a flag at the left edge that slides out the controls (scripts/audio.js) -->
+  <div class="audio-player">
+    <button class="audio-flag" type="button" aria-expanded="false" aria-label="Show the player">
+      <svg class="icon-note" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12.2 17.6 C12.4 19.4 10.2 20.6 8.6 20 C7 19.4 7.4 17.4 9 16.6 C10.4 15.9 12 16.2 12.2 17.6 M12.3 17.4 C12.1 12.6 12.5 8.2 12.2 3.8 C14.6 4.6 17.8 5.8 18.6 8.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 7.2 C10 10.1 13.6 13.6 17.1 16.9 M16.8 6.9 C13.9 10.2 10.4 13.5 7.1 17.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="audio-deck" inert>
+      <button class="audio-play" type="button" aria-label="Play">
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.4 4.6 C10.6 6.8 15 9.9 19.4 12.1 C15.2 14.9 10.8 17 6.6 19.8 C6 14.4 6.5 9 5.8 3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <svg id="stop-icon" width="16" height="16" viewBox="0 0 16 16" style="display: none;">
-          <rect x="3" y="3" width="10" height="10" fill="white"/>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.6 4.8 C8.2 9.7 8.9 14.6 8.4 19.6 M15.7 4.4 C16.1 9.5 15.4 14.2 15.9 19.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
       </button>
-      <div id="time-remaining" class="time-display">00:00</div>
-      <input type="range" id="audio-progress" class="audio-progress" min="0" max="100" value="0" step="1">
+      <div class="audio-progress">
+        <span class="audio-rail" aria-hidden="true"></span>
+        <input type="range" min="0" max="1000" value="0" aria-label="Position in the track">
+      </div>
+      <span class="audio-time">00:00</span>
     </div>
   </div>
 
-  <!-- Audio menu toggle (right side burger) -->
-  <button id="audio-menu-toggle" class="audio-menu-toggle" aria-label="Open audio menu">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-
-  <audio id="background-audio" src="/assets/audio/song.mp3" loop></audio>
+  <audio id="background-audio" src="/assets/audio/tractatus.mp3" loop></audio>
 
   <main class="main-content">
     <div id="archive-gate" data-password="playground">

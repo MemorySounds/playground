@@ -10,9 +10,7 @@ window.addEventListener('orientationchange', setVH);
 
 // ── Menu toggle ──────────────────────────────────────────────────────────
 const mainMenuToggle = document.getElementById('main-menu-toggle');
-const audioMenuToggle = document.getElementById('audio-menu-toggle');
 const mainNav = document.querySelector('.main-nav');
-const rightAudioMenu = document.querySelector('.right-audio-menu');
 const languageToggle = document.getElementById('language-toggle');
 
 function closeMenu() {
@@ -27,13 +25,6 @@ mainMenuToggle.addEventListener('click', () => {
   document.body.classList.toggle('nav-open', isOpen);
   mainMenuToggle.classList.toggle('open', isOpen);
 });
-
-if (audioMenuToggle) {
-  audioMenuToggle.addEventListener('click', () => {
-    rightAudioMenu.classList.toggle('open');
-    audioMenuToggle.classList.toggle('open');
-  });
-}
 
 // Close menu when a nav link is clicked
 document.addEventListener('click', (e) => {
