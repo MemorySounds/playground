@@ -173,18 +173,6 @@ body {
     margin-bottom: 0.3rem;
   }
 
-  // Edge swipe zone — invisible strip on right edge, touch-action: none so iOS doesn't intercept
-  #swipe-edge-zone {
-    display: block;
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 24px;
-    height: 100%;
-    z-index: 50;
-    touch-action: none;
-  }
-
   // Show burger on mobile, ensure 44×44px minimum tap target
   .main-menu-toggle {
     display: flex;

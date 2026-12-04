@@ -5,7 +5,6 @@ CMS.registerPreviewStyle('/styles.css');
 CMS.registerPreviewStyle(
   `/* Shorter hero so the content is visible while editing. */
   :root { --vh: 2.4px; }
-  .right-audio-menu { height: 100vh; }
 
   .preview-note {
     margin: 0 0 2rem;
@@ -146,38 +145,27 @@ const frame = ({ active, lang, navOpen, toggleLang, toggleNav }, content) => [
       lang === 'en' ? 'FRANÇAIS' : 'ENGLISH',
     ),
   ),
+  // The audio player, closed: only the flag shows.
   h(
     'div',
-    { key: 'audio', className: 'right-audio-menu' },
+    { key: 'audio', className: 'audio-player' },
     h(
-      'div',
-      { className: 'audio-player' },
+      'button',
+      { className: 'audio-flag', type: 'button' },
       h(
-        'button',
-        { id: 'audio-toggle', className: 'audio-btn' },
-        h(
-          'svg',
-          { width: 16, height: 16, viewBox: '0 0 16 16' },
-          h('polygon', { points: '3,2 13,8 3,14', fill: 'white' }),
-        ),
+        'svg',
+        { className: 'icon-note', viewBox: '0 0 24 24' },
+        h('path', {
+          d: 'M12.2 17.6 C12.4 19.4 10.2 20.6 8.6 20 C7 19.4 7.4 17.4 9 16.6 C10.4 15.9 12 16.2 12.2 17.6 M12.3 17.4 C12.1 12.6 12.5 8.2 12.2 3.8 C14.6 4.6 17.8 5.8 18.6 8.9',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }),
       ),
-      h('div', { id: 'time-remaining', className: 'time-display' }, '00:00'),
-      h('input', {
-        type: 'range',
-        id: 'audio-progress',
-        className: 'audio-progress',
-        min: 0,
-        max: 100,
-        defaultValue: 0,
-      }),
     ),
-  ),
-  h(
-    'button',
-    { key: 'audio-toggle', id: 'audio-menu-toggle', className: 'audio-menu-toggle' },
-    h('span'),
-    h('span'),
-    h('span'),
+    h('div', { className: 'audio-deck' }),
   ),
   h('main', { key: 'main', className: 'main-content' }, content),
 ];

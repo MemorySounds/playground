@@ -1,66 +1,103 @@
-  const audio = document.getElementById('background-audio');
-    const audioBtn = document.getElementById('audio-toggle');
-    const progress = document.getElementById('audio-progress');
-    const playIcon = document.getElementById('play-icon');
-    const stopIcon = document.getElementById('stop-icon');
-    const timeRemaining = document.getElementById('time-remaining');
+// Background music. The player is a flag at the window's left edge that
+// slides out the deck: play button, progress line and time left. The <audio>
+// element sits in the page shell, which spa.js never replaces, so the music
+// carries on across pages. The styles follow data-open, data-playing and
+// data-tucked on the player.
+const player = document.querySelector('.audio-player');
+const audio = document.getElementById('background-audio');
+const flag = player.querySelector('.audio-flag');
+const deck = player.querySelector('.audio-deck');
+const progress = player.querySelector('.audio-progress');
+const seek = progress.querySelector('input');
+const timeLeft = player.querySelector('.audio-time');
+const playButton = player.querySelector('.audio-play');
 
-    // Format time in MM:SS
-    function formatTime(seconds) {
-      const mins = Math.floor(seconds / 60);
-      const secs = Math.floor(seconds % 60);
-      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
+// ── Opening and closing ──────────────────────────────────────────────────
+function setOpen(open) {
+  player.toggleAttribute('data-open', open);
+  flag.setAttribute('aria-expanded', String(open));
+  flag.setAttribute('aria-label', open ? 'Hide the player' : 'Show the player');
+  // Off-screen, its controls are skipped by the keyboard too.
+  deck.inert = !open;
+}
 
-    // Play/pause button
-    audioBtn.onclick = () => {
-      if (audio.paused) {
-        audio.play();
-        playIcon.style.display = 'none';
-        stopIcon.style.display = 'block';
-      } else {
-        audio.pause();
-        playIcon.style.display = 'block';
-        stopIcon.style.display = 'none';
-      }
-    };
+flag.addEventListener('click', () =>
+  setOpen(!player.hasAttribute('data-open')),
+);
 
-    // Update progress bar and time display as audio plays
-    audio.addEventListener('timeupdate', () => {
-      if (audio.duration) {
-        const progressPercent = (audio.currentTime / audio.duration) * 100;
-        progress.value = progressPercent;
-        
-        // Calculate remaining time
-        const remaining = audio.duration - audio.currentTime;
-        timeRemaining.textContent = formatTime(remaining);
-      }
-    });
+// Pressing anywhere outside the player puts it away.
+document.addEventListener('pointerdown', (e) => {
+  if (player.hasAttribute('data-open') && !player.contains(e.target)) {
+    setOpen(false);
+  }
+});
 
-    // Update time display when audio metadata loads
-    audio.addEventListener('loadedmetadata', () => {
-      if (audio.duration) {
-        timeRemaining.textContent = formatTime(audio.duration);
-      }
-    });
+// Scrolling down tucks the flag away and scrolling up brings it back, so it
+// doesn't sit over the text. The styles only do this on phones.
+let lastY = window.scrollY;
+window.addEventListener(
+  'scroll',
+  () => {
+    const end = document.documentElement.scrollHeight - window.innerHeight;
+    // Kept within the page, so bouncing past either end isn't movement.
+    const y = Math.min(Math.max(window.scrollY, 0), end);
+    // Ignore tiny movements from a resting finger.
+    if (Math.abs(y - lastY) < 4) return;
+    player.toggleAttribute('data-tucked', y > lastY);
+    lastY = y;
+  },
+  { passive: true },
+);
 
-    // Seek when user moves the slider
-    progress.addEventListener('input', () => {
-      if (audio.duration) {
-        audio.currentTime = (progress.value / 100) * audio.duration;
-      }
-    });
+// ── Playing ──────────────────────────────────────────────────────────────
+const play = () => audio.play().catch(() => {});
 
-    // Unlock audio on first user gesture
-    function unlockAudio() {
-      audio.play().then(() => {
-        playIcon.style.display = 'none';
-        stopIcon.style.display = 'block';
-      }).catch(() => {});
-      window.removeEventListener('click', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
-      window.removeEventListener('touchstart', unlockAudio);
-    }
-    window.addEventListener('click', unlockAudio);
-    window.addEventListener('keydown', unlockAudio);
-    window.addEventListener('touchstart', unlockAudio);
+playButton.addEventListener('click', () =>
+  audio.paused ? play() : audio.pause(),
+);
+
+// A file that can't be loaded leaves the button showing play.
+audio.addEventListener('error', () => audio.pause());
+
+// The button follows the audio, so a lock screen or media key updates it too.
+function showPlaying() {
+  player.toggleAttribute('data-playing', !audio.paused);
+  playButton.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+}
+audio.addEventListener('play', showPlaying);
+audio.addEventListener('pause', showPlaying);
+
+// ── Progress line and time left ──────────────────────────────────────────
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function showTime() {
+  if (!audio.duration) return;
+  const share = audio.currentTime / audio.duration;
+  progress.style.setProperty('--elapsed', share);
+  seek.value = Math.round(share * 1000);
+  timeLeft.textContent = formatTime(audio.duration - audio.currentTime);
+}
+audio.addEventListener('timeupdate', showTime);
+audio.addEventListener('durationchange', showTime);
+
+seek.addEventListener('input', () => {
+  if (!audio.duration) return;
+  audio.currentTime = (seek.value / 1000) * audio.duration;
+  showTime();
+});
+
+// ── Start on the first gesture ───────────────────────────────────────────
+// Browsers only allow sound after the visitor does something, so the music
+// starts on their first click, key or touch. A press of the play button is
+// left to the button, or it would start the music and stop it again.
+const gestures = ['click', 'keydown', 'touchstart'];
+
+function unlockAudio(e) {
+  if (!playButton.contains(e.target)) play();
+  gestures.forEach((type) => window.removeEventListener(type, unlockAudio));
+}
+gestures.forEach((type) => window.addEventListener(type, unlockAudio));
